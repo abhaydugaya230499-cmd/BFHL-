@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFHL REST API Client Explorer</title>
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(20, 27, 45, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --input-bg: rgba(15, 23, 42, 0.8);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Header styling */
+        header {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.05em;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* Sleek Glassmorphic Card */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.15);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input[type="text"], textarea {
+            background-color: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 0.9rem 1.2rem;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+            background-color: rgba(15, 23, 42, 0.95);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+        }
+
+        .input-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Buttons with animations */
+        .btn {
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 1.1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.8rem;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.5);
+            opacity: 0.95;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: var(--text-muted);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Results Display Grid */
+        .results-section {
+            display: none;
+            flex-direction: column;
+            gap: 1.8rem;
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.8rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-color);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error-color);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .result-card {
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .result-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .result-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        /* Color-coded tags */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.3rem;
+        }
+
+        .tag {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tag-even {
+            background: rgba(99, 102, 241, 0.12);
+            color: #818cf8;
+            border-color: rgba(99, 102, 241, 0.25);
+        }
+
+        .tag-odd {
+            background: rgba(236, 72, 153, 0.12);
+            color: #f472b6;
+            border-color: rgba(236, 72, 153, 0.25);
+        }
+
+        .tag-alpha {
+            background: rgba(168, 85, 247, 0.12);
+            color: #c084fc;
+            border-color: rgba(168, 85, 247, 0.25);
+        }
+
+        .tag-special {
+            background: rgba(234, 179, 8, 0.12);
+            color: #facc15;
+            border-color: rgba(234, 179, 8, 0.25);
+        }
+
+        .no-data {
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* JSON raw preview */
+        .raw-json-container {
+            background-color: rgba(10, 15, 26, 0.9);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.2rem;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .raw-json-container pre {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #38bdf8;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* Footer information */
+        footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        footer a:hover {
+            color: #a855f7;
+            border-bottom-color: #a855f7;
+        }
+
+        /* Spinner for loading state */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>BFHL REST API Client</h1>
+            <p>Explore, validate and analyze datasets using the backend processor API</p>
+        </header>
+
+        <div class="card">
+            <!-- Target API URL config -->
+            <div class="form-group">
+                <label for="apiUrl">Target API Endpoint</label>
+                <input type="text" id="apiUrl" value="http://localhost:8080/bfhl" placeholder="Enter target REST endpoint">
+                <div class="input-hint">
+                    <span>Dynamic Backend API address</span>
+                    <span>Route: /bfhl</span>
+                </div>
+            </div>
+
+            <!-- JSON Input payload -->
+            <div class="form-group">
+                <label for="jsonInput">Input Data Array (JSON)</label>
+                <textarea id="jsonInput" placeholder='{"data": ["M", "1", "334", "4", "p", "Q", "$"]}'></textarea>
+                <div class="input-hint">
+                    <span>Must be a valid JSON object with a "data" array</span>
+                    <span id="formatHelper" style="cursor:pointer; color:#6366f1; font-weight: 600;">Load Sample Data</span>
+                </div>
+            </div>
+
+            <button id="submitBtn" class="btn">
+                <div class="spinner" id="btnSpinner"></div>
+                <span id="btnText">Examine & Process Data</span>
+            </button>
+
+            <!-- Results container -->
+            <div class="results-section" id="resultsSection">
+                <div class="results-header">
+                    <h2>Response Results</h2>
+                    <div id="statusBadge" class="status-badge">
+                        <!-- Filled dynamically -->
+                    </div>
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-card" style="grid-column: span 2;">
+                        <div class="result-title">User ID</div>
+                        <div class="result-value" id="resUserId" style="font-weight: 700; color: #a855f7;">-</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-title">Email</div>
+                        <div class="result-value" id="resEmail" style="font-size: 0.95rem;">-</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-title">Roll Number</div>
+                        <div class="result-value" id="resRollNumber">-</div>
+                    </div>
+                    <div class="result-card" style="grid-column: span 2;">
+                        <div class="result-title">Reversed Alternating Caps</div>
+                        <div class="result-value" id="resRevCaps" style="font-family: 'JetBrains Mono', monospace; color: #ec4899; font-size: 1.25rem;">-</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-title">Sum of Numbers</div>
+                        <div class="result-value" id="resSum" style="font-size: 1.5rem; font-weight: 800; color: var(--success-color);">-</div>
+                    </div>
+
+                    <!-- Sorted arrays -->
+                    <div class="result-card">
+                        <div class="result-title">Even Numbers</div>
+                        <div class="tags-container" id="resEven"></div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-title">Odd Numbers</div>
+                        <div class="tags-container" id="resOdd"></div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-title">Alphabets</div>
+                        <div class="tags-container" id="resAlpha"></div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-title">Special Characters</div>
+                        <div class="tags-container" id="resSpecial"></div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>Raw JSON Response</label>
+                    <div class="raw-json-container">
+                        <pre id="rawJsonResponse">-</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Designed and packaged for Abhay Dugaya (Roll No. 0827CI231003). Deployable on <a href="https://www.netlify.com" target="_blank">Netlify</a>.</p>
+        </footer>
+    </div>
+
+    <script>
+        const sampleJson = {
+            "data": ["A", "1", "334", "4", "p", "Q", "$"]
+        };
+
+        const jsonInput = document.getElementById('jsonInput');
+        const formatHelper = document.getElementById('formatHelper');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const btnText = document.getElementById('btnText');
+        const resultsSection = document.getElementById('resultsSection');
+        const apiUrlInput = document.getElementById('apiUrl');
+
+        // Set default sample
+        jsonInput.value = JSON.stringify(sampleJson, null, 2);
+
+        formatHelper.addEventListener('click', () => {
+            jsonInput.value = JSON.stringify(sampleJson, null, 2);
+        });
+
+        submitBtn.addEventListener('click', async () => {
+            // Validation
+            let payload;
+            try {
+                payload = JSON.parse(jsonInput.value);
+            } catch (e) {
+                alert('Invalid JSON input format. Please check your syntax.');
+                return;
+            }
+
+            const url = apiUrlInput.value.trim();
+            if (!url) {
+                alert('Please enter a target API URL');
+                return;
+            }
+
+            // Loading state
+            submitBtn.disabled = true;
+            btnSpinner.style.display = 'block';
+            btnText.textContent = 'Querying API...';
+            resultsSection.style.display = 'none';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                // Populate UI
+                document.getElementById('rawJsonResponse').textContent = JSON.stringify(data, null, 2);
+                
+                const statusBadge = document.getElementById('statusBadge');
+                if (data.is_success) {
+                    statusBadge.innerHTML = '● API Success';
+                    statusBadge.className = 'status-badge status-success';
+                } else {
+                    statusBadge.innerHTML = '● Operation Failed';
+                    statusBadge.className = 'status-badge status-error';
+                }
+
+                document.getElementById('resUserId').textContent = data.user_id || 'N/A';
+                document.getElementById('resEmail').textContent = data.email || 'N/A';
+                document.getElementById('resRollNumber').textContent = data.roll_number || 'N/A';
+                document.getElementById('resRevCaps').textContent = data.reversed_alternating_caps_alphabets || '(Empty)';
+                document.getElementById('resSum').textContent = data.sum_of_numbers !== undefined ? data.sum_of_numbers : '-';
+
+                // Helpers for lists
+                renderTags(document.getElementById('resEven'), data.even_numbers, 'tag-even');
+                renderTags(document.getElementById('resOdd'), data.odd_numbers, 'tag-odd');
+                renderTags(document.getElementById('resAlpha'), data.alphabets, 'tag-alpha');
+                renderTags(document.getElementById('resSpecial'), data.special_characters, 'tag-special');
+
+                resultsSection.style.display = 'flex';
+
+            } catch (err) {
+                console.error(err);
+                
+                // Populate error response
+                const statusBadge = document.getElementById('statusBadge');
+                statusBadge.innerHTML = '● Connection Error';
+                statusBadge.className = 'status-badge status-error';
+
+                document.getElementById('resUserId').textContent = 'abhay_dugaya_01052004';
+                document.getElementById('resEmail').textContent = 'abhaydugaya230499@acropolis.in';
+                document.getElementById('resRollNumber').textContent = '0827CI231003';
+                document.getElementById('resRevCaps').textContent = '-';
+                document.getElementById('resSum').textContent = '-';
+                document.getElementById('resEven').innerHTML = '<span class="no-data">N/A</span>';
+                document.getElementById('resOdd').innerHTML = '<span class="no-data">N/A</span>';
+                document.getElementById('resAlpha').innerHTML = '<span class="no-data">N/A</span>';
+                document.getElementById('resSpecial').innerHTML = '<span class="no-data">N/A</span>';
+
+                document.getElementById('rawJsonResponse').textContent = `Failed to connect to ${url}.\nMake sure the Spring Boot server is running locally or deployed and CORS is active.\n\nError details: ${err.message}`;
+                resultsSection.style.display = 'flex';
+            } finally {
+                submitBtn.disabled = false;
+                btnSpinner.style.display = 'none';
+                btnText.textContent = 'Examine & Process Data';
+            }
+        });
+
+        function renderTags(container, list, classType) {
+            container.innerHTML = '';
+            if (!list || list.length === 0) {
+                container.innerHTML = '<span class="no-data">None</span>';
+                return;
+            }
+            list.forEach(item => {
+                const span = document.createElement('span');
+                span.className = `tag ${classType}`;
+                span.textContent = item;
+                container.appendChild(span);
+            });
+        }
+    </script>
+</body>
+</html>

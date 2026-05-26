@@ -1,0 +1,86 @@
+{
+	"info": {
+		"_postman_id": "bfhl-api-collection",
+		"name": "BFHL API Collection",
+		"description": "API collection for testing the BFHL Spring Boot REST API.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Process Data (POST /bfhl)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"data\": [\"A\", \"1\", \"334\", \"4\", \"p\", \"Q\", \"$\"]\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/bfhl",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"bfhl"
+					]
+				},
+				"description": "Takes in an array of numbers, alphabets, and special characters, and classifies them according to BFHL specifications."
+			},
+			"response": []
+		},
+		{
+			"name": "Get Operation Code (GET /bfhl)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/bfhl",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"bfhl"
+					]
+				},
+				"description": "Retrieves the standard BFHL operation code."
+			},
+			"call": null
+		},
+		{
+			"name": "Health Check (GET /health)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/health",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"health"
+					]
+				},
+				"description": "Exposes status of backend deployment."
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	]
+}
